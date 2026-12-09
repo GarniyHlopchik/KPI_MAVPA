@@ -1,0 +1,91 @@
+@startuml
+top to bottom direction
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+interface "Rest API" as Rest
+interface "SQL" as SQL
+
+package "UI" {
+    [Register/Login page]
+    [Main Page]
+    [Display Thread Page]
+    [Display Group Page]
+    [Create Thread Page]
+    [Create Group Page]
+}
+
+package "API" {
+    [Router]
+    [AuthController]
+    [ThreadController]
+    [GroupController]
+    [MessageController]
+    [AdminController]
+}
+
+package "Services" {
+    [AuthService]
+    [ThreadService]
+    [GroupService]
+    [MessageService]
+    [AdminService]
+}
+
+package "Repositories" {
+    [UserRepository] as UR
+    [ThreadRepository] as TR
+    [GroupRepository] as GR
+    [MessageRepository] as MR
+}
+
+database "DB" {
+}
+
+' Примусовий вертикальний порядок пакетів
+UI -[hidden]down- API
+API -[hidden]down- Services
+Services -[hidden]down- Repositories
+Repositories -[hidden]down- DB
+
+' Інтерфейси та зв'язки
+[Register/Login page] -( Rest
+[Main Page] -( Rest
+[Display Thread Page] -( Rest
+[Display Group Page] -( Rest
+[Create Thread Page] -( Rest
+[Create Group Page] -( Rest
+[Router] -- Rest
+
+[Router] ..> [AuthController] : uses
+[Router] ..> [ThreadController] : uses
+[Router] ..> [GroupController] : uses
+[Router] ..> [MessageController] : uses
+[Router] ..> [AdminController] : uses
+
+[AuthController] ..> [AuthService] : uses
+[ThreadController] ..> [ThreadService] : uses
+[GroupController] ..> [GroupService] : uses
+[MessageController] ..> [MessageService] : uses
+[AdminController] ..> [AdminService] : uses
+
+[MessageService] ..> [AuthService] : check author & auth & ban
+[ThreadService] ..> [AuthService] : check auth & ban
+[GroupService] ..> [AuthService] : check auth & ban
+[AdminService] ..> [AuthService] : check auth & ban
+
+[AuthService] ..> UR : uses
+[ThreadService] ..> TR : uses
+[GroupService] ..> GR : uses
+[GroupService] ..> UR : uses
+[MessageService] ..> MR : uses
+[AdminService] ..> UR : uses
+[AdminService] ..> TR : uses
+[AdminService] ..> MR : uses
+
+DB -- SQL
+UR --( SQL
+TR --( SQL
+GR --( SQL
+MR --( SQL
+@enduml
