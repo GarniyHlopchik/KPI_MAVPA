@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forum component diagram</title>
+<meta name="claude:search" content="An interactive UML component diagram of a layered forum app: UI pages, API controllers, services, repositories and a database, joined by Rest API and SQL lollipop interfaces. Hover a component to see only its connections; drag to pan and scroll or use buttons to zoom. Drawn by hand in HTML and SVG in a PlantUML-like style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef1f4;--pkg:#f8fafb;--pkgb:#8a96a3;--comp:#fff;--compb:#3b4a5a;--ink:#1d2731;--muted:#5d6b78;--edge:#4a5866;--hi:#1f6feb;--ball:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b21;--pkg:#1d242c;--pkgb:#55626f;--comp:#252e38;--compb:#8fa1b3;--ink:#e3e9ef;--muted:#9aa8b5;--edge:#9aa8b5;--hi:#5ea2ff;--ball:#252e38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161b21;--pkg:#1d242c;--pkgb:#55626f;--comp:#252e38;--compb:#8fa1b3;--ink:#e3e9ef;--muted:#9aa8b5;--edge:#9aa8b5;--hi:#5ea2ff;--ball:#252e38;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+#vp{position:absolute;inset:0;touch-action:none;cursor:grab}
+#vp.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:1300px;height:1180px;transform-origin:0 0}
+svg{position:absolute;left:0;top:0;overflow:visible}
+.pkg{position:absolute;border:1.5px solid var(--pkgb);background:var(--pkg);border-radius:2px}
+.pkg span{position:absolute;left:10px;top:6px;font-weight:600;font-size:14px}
+.c{position:absolute;height:60px;border:1.5px solid var(--compb);background:var(--comp);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:0 26px;box-sizing:border-box;transition:border-color .15s,box-shadow .15s}
+.c::after{content:"";position:absolute;right:8px;top:7px;width:13px;height:10px;border:1.2px solid var(--compb);background:var(--comp)}
+.c::before{content:"";position:absolute;right:16px;top:9px;width:6px;height:2px;border:1.2px solid var(--compb);background:var(--comp);box-shadow:0 0 0 0 transparent;z-index:1}
+.c i{position:absolute;right:16px;top:14px;width:6px;height:2px;border:1.2px solid var(--compb);background:var(--comp);z-index:1}
+.c.on{border-color:var(--hi);box-shadow:0 0 0 3px color-mix(in srgb,var(--hi) 25%,transparent)}
+.e path,.e line{fill:none;stroke:var(--edge);stroke-width:1.4}
+.e.dep path{stroke-dasharray:6 4}
+.e text,.il{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.e .sock{stroke-dasharray:none}
+.e{transition:opacity .15s}
+.focus .e{opacity:0}
+.focus .e.on{opacity:1}
+.e.on path,.e.on line{stroke:var(--hi);stroke-width:2}
+.e.on text{fill:var(--hi)}
+.ball{fill:var(--ball);stroke:var(--compb);stroke-width:1.5;cursor:pointer}
+.ball.on{stroke:var(--hi);stroke-width:2.5}
+.db{fill:var(--comp);stroke:var(--compb);stroke-width:1.5}
+#tools{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+#tools button{font:600 15px "IBM Plex Sans",system-ui,sans-serif;min-width:38px;height:38px;border:1px solid var(--pkgb);background:var(--comp);color:var(--ink);border-radius:6px;cursor:pointer}
+#tools button:focus-visible{outline:2px solid var(--hi)}
+#hint{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--muted)}
+</style></head><body>
+<div id="vp"><div id="world"><svg id="g" width="1300" height="1180"></svg></div></div>
+<div id="tools"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="fit">Fit</button></div>
+<div id="hint">Hover a component to see its connections · drag to pan · scroll to zoom</div>
+<script>
+const W=document.getElementById('world'),G=document.getElementById('g'),NS='http://www.w3.org/2000/svg';
+const N={},I={};
+function comp(id,label,cx,y,w=180){N[id]={id,label,cx,y,w,h:60}}
+// packages
+[['UI',20,30,1260,140],['API',20,295,1260,240],['Services',20,580,1260,200],['Repositories',150,850,1000,115]].forEach(([n,x,y,w,h])=>{
+ const d=document.createElement('div');d.className='pkg';Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+ d.innerHTML='<span>'+n+'</span>';W.appendChild(d)});
+['Register/Login page','Main Page','Display Thread Page','Display Group Page','Create Thread Page','Create Group Page'].forEach((l,i)=>comp('ui'+i,l,130+i*208,80,176));
+comp('Router','Router',650,320);
+const ctrlX={Auth:210,Thread:430,Group:650,Message:870,Admin:1090};
+for(const k in ctrlX){comp(k+'C',k+'Controller',ctrlX[k],450);comp(k+'S',k+'Service',ctrlX[k],610)}
+[['UR','UserRepository',320],['TR','ThreadRepository',540],['GR','GroupRepository',760],['MR','MessageRepository',980]].forEach(([id,l,x])=>comp(id,l,x,880));
+I.Rest={cx:650,cy:240,label:'Rest API'};I.SQL={cx:650,cy:1020,label:'SQL'};
+N.DB={id:'DB',cx:650,y:1080,w:120,h:70,db:1};
+// edges: from,to,type,label,mid
+const E=[];
+for(let i=0;i<6;i++)E.push(['ui'+i,'Rest','req','',200]);
+E.push(['Router','Rest','prov','',0]);
+const rm={Auth:400,Thread:420,Group:415,Message:420,Admin:400};
+for(const k in ctrlX){E.push(['Router',k+'C','dep','uses',rm[k]]);E.push([k+'C',k+'S','dep','uses',560])}
+E.push(['MessageS','AuthS','dep','check author & auth & ban',735],['ThreadS','AuthS','dep','check auth & ban',695],['GroupS','AuthS','dep','check auth & ban',715],['AdminS','AuthS','dep','check auth & ban',755]);
+[['AuthS','UR',812],['GroupS','UR',819],['AdminS','UR',826],['ThreadS','TR',833],['AdminS','TR',840],['GroupS','GR',847],['MessageS','MR',854],['AdminS','MR',861]].forEach(([a,b,m])=>E.push([a,b,'dep','uses',m]));
+E.push(['DB','SQL','prov','',0]);
+['UR','TR','GR','MR'].forEach(r=>E.push([r,'SQL','req','',985]));
+// decide sides
+const cy=id=>N[id]?N[id].y+N[id].h/2:I[id].cy, cx=id=>N[id]?N[id].cx:I[id].cx;
+const ports={};
+E.forEach(e=>{const[a,b]=e,same=Math.abs(cy(a)-cy(b))<5,down=cy(b)>cy(a);
+ e.sa=same||down?'b':'t';e.sb=same?'b':down?'t':'b';
+ [[a,e.sa,b],[b,e.sb,a]].forEach(([n,s,o])=>{if(!N[n])return;(ports[n+s]=ports[n+s]||[]).push({e,o,end:n===a?'a':'b'})})});
+for(const k in ports){const L=ports[k].sort((p,q)=>cx(p.o)-cx(q.o)),n=L.length,w=N[L[0].e[L[0].end==='a'?0:1]].w,sp=Math.min(w*.7,(n-1)*22);
+ L.forEach((p,i)=>p.e['o'+p.end]=n>1?-sp/2+i*sp/(n-1):0)}
+function pt(id,side,off){if(I[id]){return[I[id].cx,I[id].cy+(side==='t'?-14:14)]}
+ const n=N[id];return[n.cx+(off||0),side==='t'?n.y:n.y+n.h]}
+const els={};const reg=(id,el)=>(els[id]=els[id]||[]).push(el);
+function mk(t,a,p){const el=document.createElementNS(NS,t);for(const k in a)el.setAttribute(k,a[k]);(p||G).appendChild(el);return el}
+const defs=mk('defs',{});const mkr=mk('marker',{id:'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:9,markerHeight:9,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},defs);
+mk('path',{d:'M0,0 L10,5 L0,10',fill:'none',stroke:'context-stroke','stroke-width':1.4},mkr);
+E.forEach(e=>{const[a,b,type,label,mid]=e,[sx,sy]=pt(a,e.sa,e.oa),[tx,ty]=pt(b,e.sb,e.ob);
+ const P=sx===tx?[[sx,sy],[tx,ty]]:[[sx,sy],[sx,mid],[tx,mid],[tx,ty]];
+ const g=mk('g',{class:'e '+type});
+ const p=mk('path',{d:'M'+P.map(q=>q.join(',')).join(' L')},g);
+ if(type==='dep')p.setAttribute('marker-end','url(#ar)');
+ if(type==='req'){const r=14,c=I[b],up=e.sb==='t';mk('path',{class:'sock',d:`M${c.cx-r},${c.cy} A${r},${r} 0 0 ${up?1:0} ${c.cx+r},${c.cy}`},g)}
+ if(label){let x,y,anc='start';
+  if(e.sa==='b'&&e.sb==='b'){x=sx+6;y=mid-4}else{const L=P[P.length-2];x=tx+5;y=(L[1]+ty)/2+4}
+  const t=mk('text',{x,y,'text-anchor':anc},g);t.textContent=label}
+ e.g=g;reg(a,e);reg(b,e)});
+// interfaces & db
+for(const k in I){const c=I[k];c.el=mk('circle',{class:'ball',cx:c.cx,cy:c.cy,r:9});const t=mk('text',{class:'il',x:c.cx+20,y:c.cy+4});t.textContent=c.label;hook(c.el,k)}
+const d=N.DB,dx=d.cx-60,dy=d.y;
+d.el=mk('path',{class:'db',d:`M${dx},${dy+10} a60,10 0 0 0 120,0 a60,10 0 0 0 -120,0 v50 a60,10 0 0 0 120,0 v-50`});
+mk('text',{x:d.cx,y:dy+45,'text-anchor':'middle','font-size':14,'font-weight':600,fill:'currentColor'}).textContent='DB';
+hook(d.el,'DB');
+for(const k in N){if(N[k].db)continue;const n=N[k],el=document.createElement('div');el.className='c';
+ Object.assign(el.style,{left:n.cx-n.w/2+'px',top:n.y+'px',width:n.w+'px'});el.innerHTML=n.label+'<i></i>';W.appendChild(el);n.el=el;hook(el,k)}
+function hook(el,id){el.addEventListener('pointerenter',()=>focus(id));el.addEventListener('pointerleave',()=>focus(null))}
+function focus(id){document.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));G.classList.toggle('focus',!!id);if(!id)return;
+ const own=N[id]||I[id];own.el.classList.add('on');(els[id]||[]).forEach(e=>{e.g.classList.add('on');[e[0],e[1]].forEach(o=>(N[o]||I[o]).el.classList.add('on'))})}
+// pan & zoom
+const vp=document.getElementById('vp');let s=1,ox=0,oy=0;
+const apply=()=>W.style.transform=`translate(${ox}px,${oy}px) scale(${s})`;
+function zoomAt(f,px,py){const ns=Math.min(4,Math.max(.2,s*f));ox=px-(px-ox)*ns/s;oy=py-(py-oy)*ns/s;s=ns;apply()}
+function fit(){const r=vp.getBoundingClientRect();s=Math.min(r.width/1320,r.height/1200);ox=(r.width-1300*s)/2;oy=(r.height-1180*s)/2;apply()}
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let pinch=0;
+vp.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);vp.setPointerCapture(e.pointerId);vp.classList.add('drag')});
+vp.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const[px,py]=pts.get(e.pointerId);
+ if(pts.size===1){ox+=e.clientX-px;oy+=e.clientY-py;apply()}
+ else{const o=[...pts.values()].find((v,i)=>[...pts.keys()][i]!==e.pointerId),d0=Math.hypot(px-o[0],py-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);
+  const r=vp.getBoundingClientRect();if(d0)zoomAt(d1/d0,(e.clientX+o[0])/2-r.left,(e.clientY+o[1])/2-r.top)}
+ pts.set(e.pointerId,[e.clientX,e.clientY])});
+const up=e=>{pts.delete(e.pointerId);if(!pts.size)vp.classList.remove('drag')};
+vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+const ctr=f=>{const r=vp.getBoundingClientRect();zoomAt(f,r.width/2,r.height/2)};
+document.getElementById('zi').onclick=()=>ctr(1.25);document.getElementById('zo').onclick=()=>ctr(.8);document.getElementById('fit').onclick=fit;
+addEventListener('resize',fit);fit();
+</script></body></html>
