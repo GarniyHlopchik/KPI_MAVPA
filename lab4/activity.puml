@@ -5,11 +5,11 @@ start
 :Click on thread in list;
 
 |Frontend (UI)|
-:Send GET /threads/{id}; <<sendSignal>>
+
 :Show loading spinner;
 
 |Backend API|
-:Receive request; <<acceptEvent>>
+
 :Query thread & messages from DB;
 
 |Frontend (UI)|
